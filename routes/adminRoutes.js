@@ -4,6 +4,11 @@ import {createCourse, deleteCourse, updateCourse} from '../controllers/courseCon
 import {createProgram, deleteProgram, updateProgram} from '../controllers/programController.js';
 import {createGalleryItem, deleteGalleryItem, updateGalleryItem} from '../controllers/galleryController.js';
 import {createAdmissionInfo, deleteAdmissionInfo, updateAdmissionInfo} from '../controllers/admissionController.js';
+import {
+  deleteCourseRegistration,
+  getAllCourseRegistrations,
+  updateRegistrationStatus,
+} from '../controllers/registrationController.js';
 import {getAdminStats} from '../controllers/statsController.js';
 import {protectAdmin} from '../middleware/adminAuthMiddleware.js';
 import {uploadMultipleImages, uploadSingleImage} from '../middleware/uploadMiddleware.js';
@@ -37,5 +42,10 @@ router.delete('/gallery/:id', protectAdmin, deleteGalleryItem);
 router.post('/admission', protectAdmin, createAdmissionInfo);
 router.put('/admission/:id', protectAdmin, updateAdmissionInfo);
 router.delete('/admission/:id', protectAdmin, deleteAdmissionInfo);
+
+// Course Registrations Management
+router.get('/registrations', protectAdmin, getAllCourseRegistrations);
+router.put('/registrations/:id', protectAdmin, updateRegistrationStatus);
+router.delete('/registrations/:id', protectAdmin, deleteCourseRegistration);
 
 export default router;

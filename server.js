@@ -8,7 +8,9 @@ import admissionRoutes from './routes/admissionRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
 import galleryRoutes from './routes/galleryRoutes.js';
+import paymentRoutes from './routes/paymentRoutes.js';
 import programRoutes from './routes/programRoutes.js';
+import registrationRoutes from './routes/registrationRoutes.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5001;
@@ -44,6 +46,8 @@ app.use('/api/courses', courseRoutes);
 app.use('/api/programs', programRoutes);
 app.use('/api/gallery', galleryRoutes);
 app.use('/api/admission', admissionRoutes);
+app.use('/api/registrations', registrationRoutes);
+app.use('/api/payments', paymentRoutes);
 
 // Error Handling Middleware
 app.use(notFound);

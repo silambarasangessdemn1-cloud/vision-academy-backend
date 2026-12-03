@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 // In-memory fallback dataset matching initial academyData.ts
 export const memoryStore = {
   users: [],
+  registrations: [],
   courses: [
     {
       _id: 'c-neet-01',

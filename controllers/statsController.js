@@ -3,6 +3,7 @@ import {Course} from '../models/Course.js';
 import {Program} from '../models/Program.js';
 import {Gallery} from '../models/Gallery.js';
 import {Admission} from '../models/Admission.js';
+import {CourseRegistration} from '../models/CourseRegistration.js';
 import {User} from '../models/User.js';
 import {memoryStore} from '../utils/memoryStore.js';
 
@@ -12,17 +13,19 @@ import {memoryStore} from '../utils/memoryStore.js';
 export async function getAdminStats(req, res) {
   try {
     if (isDbConnected()) {
-      const [coursesCount, programsCount, galleryCount, admissionCount, usersCount] = await Promise.all([
+      const [coursesCount, programsCount, galleryCount, admissionCount, usersCount, registrationsCount] = await Promise.all([
         Course.countDocuments(),
         Program.countDocuments(),
         Gallery.countDocuments(),
         Admission.countDocuments(),
         User.countDocuments(),
+        CourseRegistration.countDocuments(),
       ]);
 
-      const [recentCourses, recentGallery] = await Promise.all([
+      const [recentCourses, recentGallery, recentRegistrations] = await Promise.all([
         Course.find().sort({createdAt: -1}).limit(3).select('title code feeLongTerm createdAt isPublished'),
         Gallery.find().sort({createdAt: -1}).limit(3).select('title category imageUrl createdAt'),
+        CourseRegistration.find().sort({createdAt: -1}).limit(3).select('studentName course program paymentStatus createdAt'),
       ]);
 
       return res.json({
@@ -33,8 +36,16 @@ export async function getAdminStats(req, res) {
           gallery: galleryCount,
           admissions: admissionCount,
           users: usersCount,
+          registrations: registrationsCount,
         },
         recentActivities: [
+          ...recentRegistrations.map((r) => ({
+            id: r._id,
+            type: 'registration',
+            title: `Registration: ${r.studentName} (${r.course} · ${r.program})`,
+            time: r.createdAt,
+            status: r.paymentStatus,
+          })),
           ...recentCourses.map((c) => ({
             id: c._id,
             type: 'course',
@@ -59,8 +70,18 @@ export async function getAdminStats(req, res) {
     const galleryCount = memoryStore.gallery.length;
     const admissionCount = memoryStore.admission.length;
     const usersCount = memoryStore.users.length;
+    const registrationsCount = memoryStore.registrations.length;
+
+    const recentRegistrationActivities = memoryStore.registrations.slice(0, 3).map((r) => ({
+      id: r._id,
+      type: 'registration',
+      title: `Registration: ${r.studentName} (${r.course} · ${r.program})`,
+      time: r.createdAt,
+      status: r.paymentStatus,
+    }));
 
     const recentActivities = [
+      ...recentRegistrationActivities,
       {
         id: 'act-1',
         type: 'course',
@@ -99,6 +120,7 @@ export async function getAdminStats(req, res) {
         gallery: galleryCount,
         admissions: admissionCount,
         users: usersCount,
+        registrations: registrationsCount,
       },
       recentActivities,
     });
