@@ -83,6 +83,9 @@ export async function upsertPaidRegistrationFromReceipt({registrationId, receipt
     amountPaid: Number(receipt.amountPaid) || 0,
     totalCourseFee: Number(receipt.totalCourseFee) || 0,
     paidAt: String(receipt.paidAt || ''),
+    ...(receipt.paymentMode === 'sandbox'
+      ? {notes: 'Sandbox test payment (Cashfree not activated)'}
+      : {}),
   };
 
   if (isDbConnected()) {
